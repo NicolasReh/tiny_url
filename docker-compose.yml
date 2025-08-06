@@ -2,12 +2,14 @@ services:
   postgres:
     image: postgres:15-alpine
     container_name: tiny_url_postgres
+    env_file:
+      - .env
     environment:
-      POSTGRES_DB: tiny_url
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5433:5432"
+      - "${POSTGRES_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -16,8 +18,10 @@ services:
   redis:
     image: redis:7-alpine
     container_name: tiny_url_redis
+    env_file:
+      - .env
     ports:
-      - "6380:6379"
+      - "${REDIS_PORT}:6379"
     volumes:
       - redis_data:/data
     restart: unless-stopped
@@ -25,15 +29,19 @@ services:
   app:
     build: .
     container_name: tiny_url_app
+    env_file:
+      - .env
     ports:
-      - "3000:3000"
+      - "${PORT}:3000"
     depends_on:
       - postgres
       - redis
     environment:
       POSTGRES_HOST: postgres
       REDIS_HOST: redis
-      API_KEY: ${API_KEY:-}
+      API_KEY: ${API_KEY}
+      BASE_URL: ${BASE_URL}
+      CACHE_TTL: ${CACHE_TTL}
     restart: unless-stopped
 
 volumes:

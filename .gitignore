@@ -16,7 +16,6 @@
 coverage.*
 *.coverprofile
 profile.cov
-bin/
 
 # Go workspace file
 go.work
