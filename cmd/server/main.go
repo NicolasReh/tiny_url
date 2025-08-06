@@ -2,9 +2,9 @@ package main
 
 import (
 	"log"
-	"tiny_url/config"
-	"tiny_url/database"
-	"tiny_url/handlers"
+	"tiny_url/internal/config"
+	"tiny_url/internal/database"
+	"tiny_url/internal/handlers"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"

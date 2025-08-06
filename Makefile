@@ -7,11 +7,11 @@ dev: ## Start local development
 	go mod tidy
 	docker compose up -d postgres redis
 	sleep 5
-	go run main.go
+	go run ./cmd/server
 
 build: ## Build application
 	go mod tidy
-	go build -o bin/tiny_url main.go
+	go build -o bin/tiny_url ./cmd/server
 
 docker-up: ## Start all Docker services
 	docker compose up -d

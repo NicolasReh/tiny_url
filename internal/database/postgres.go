@@ -3,8 +3,8 @@ package database
 import (
 	"database/sql"
 	"fmt"
-	"tiny_url/config"
-	"tiny_url/models"
+	"tiny_url/internal/config"
+	"tiny_url/internal/models"
 
 	_ "github.com/lib/pq"
 )

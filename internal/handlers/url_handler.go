@@ -7,10 +7,10 @@ import (
 	"net/url"
 	"time"
 
-	"tiny_url/config"
-	"tiny_url/database"
-	"tiny_url/models"
-	"tiny_url/utils"
+	"tiny_url/internal/config"
+	"tiny_url/internal/database"
+	"tiny_url/internal/models"
+	"tiny_url/internal/utils"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/redis/go-redis/v9"

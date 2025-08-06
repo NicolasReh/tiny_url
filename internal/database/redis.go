@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"time"
-	"tiny_url/config"
-	"tiny_url/models"
+	"tiny_url/internal/config"
+	"tiny_url/internal/models"
 
 	"github.com/redis/go-redis/v9"
 )

@@ -17,15 +17,17 @@ A simple URL shortener service developed in Go using the Fiber framework, with R
 
 ```
 tiny_url/
-├── config/          # Application configuration
-├── database/        # PostgreSQL and Redis connections
-├── handlers/        # HTTP controllers
-├── models/          # Data models
-├── utils/           # Utilities (short code generator)
+├── cmd/
+│   └── server/      # Main application entry point
+├── internal/
+│   ├── config/      # Application configuration
+│   ├── database/    # PostgreSQL and Redis connections
+│   ├── handlers/    # HTTP controllers
+│   ├── models/      # Data models
+│   └── utils/       # Utilities (short code generator)
 ├── docker-compose.yml
 ├── Dockerfile
 ├── Makefile
-├── main.go
 └── README.md
 ```
 
@@ -200,10 +202,10 @@ CREATE TABLE urls (
 
 ### Adding New Features
 
-1. Define model in `models/`
-2. Implement database logic in `database/`
-3. Create handler in `handlers/`
-4. Add route in `main.go`
+1. Define model in `internal/models/`
+2. Implement database logic in `internal/database/`
+3. Create handler in `internal/handlers/`
+4. Add route in `cmd/server/main.go`
 
 ### Testing
 
