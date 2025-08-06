@@ -24,6 +24,8 @@ tiny_url/
 │   ├── database/    # PostgreSQL and Redis connections
 │   ├── handlers/    # HTTP controllers
 │   ├── models/      # Data models
+│   ├── repository/  # Repository interfaces and implementations
+│   ├── service/     # Business logic layer
 │   └── utils/       # Utilities (short code generator)
 ├── docker-compose.yml
 ├── Dockerfile
@@ -203,9 +205,19 @@ CREATE TABLE urls (
 ### Adding New Features
 
 1. Define model in `internal/models/`
-2. Implement database logic in `internal/database/`
-3. Create handler in `internal/handlers/`
-4. Add route in `cmd/server/main.go`
+2. Implement repository interface in `internal/repository/`
+3. Add business logic in `internal/service/`
+4. Create handler in `internal/handlers/`
+5. Add route in `cmd/server/main.go`
+
+### Architecture
+
+The application follows a clean architecture with these layers:
+
+- **Handlers**: HTTP request/response handling
+- **Services**: Business logic and orchestration
+- **Repositories**: Data access abstraction
+- **Database**: Data persistence implementation
 
 ### Testing
 

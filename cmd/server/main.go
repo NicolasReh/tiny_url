@@ -5,6 +5,8 @@ import (
 	"tiny_url/internal/config"
 	"tiny_url/internal/database"
 	"tiny_url/internal/handlers"
+	"tiny_url/internal/repository"
+	"tiny_url/internal/service"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
@@ -24,7 +26,12 @@ func main() {
 	redis := database.NewRedis(cfg)
 	defer redis.Close()
 
-	urlHandler := handlers.NewURLHandler(postgres, redis, cfg)
+	urlRepo := repository.NewPostgresRepository(postgres)
+	cacheRepo := repository.NewRedisRepository(redis)
+
+	urlService := service.NewURLService(urlRepo, cacheRepo, cfg)
+
+	urlHandler := handlers.NewURLHandler(urlService)
 
 	app := fiber.New(fiber.Config{
 		AppName: "TinyURL Service v1.0.0",
