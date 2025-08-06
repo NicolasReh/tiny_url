@@ -33,6 +33,7 @@ services:
     environment:
       POSTGRES_HOST: postgres
       REDIS_HOST: redis
+      API_KEY: ${API_KEY:-}
     restart: unless-stopped
 
 volumes:

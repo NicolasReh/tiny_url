@@ -9,6 +9,7 @@ A simple URL shortener service developed in Go using the Fiber framework, with R
 - ✅ Redis cache for high performance
 - ✅ PostgreSQL persistence
 - ✅ REST API with Fiber
+- ✅ API Key authentication for protected endpoints
 - ✅ Fully dockerized
 - ✅ Click counter
 - ✅ URL statistics
@@ -47,6 +48,10 @@ tiny_url/
 Copy the `.env.example` file to `.env` and adjust the variables according to your environment:
 
 ```bash
+# API Key for protected endpoints (create and delete)
+API_KEY=your-secret-api-key-here
+
+# Cache TTL examples:
 # 30 minutes
 CACHE_TTL=30m
 
@@ -85,15 +90,39 @@ make docker-up
 docker compose up -d
 ```
 
+## Authentication
+
+The service uses API Key authentication for protected endpoints. Set the `API_KEY` environment variable to enable authentication.
+
+**Protected Endpoints:**
+- `POST /api/v1/shorten` - Create short URL
+- `DELETE /api/v1/delete/:code` - Delete URL
+
+**Public Endpoints:**
+- `GET /:code` - Redirect to original URL
+- `GET /api/v1/stats/:code` - Get URL statistics
+- `GET /health` - Health check
+
+**Usage:**
+```bash
+curl -H "Authorization: Bearer your-api-key-here" \
+  -X POST http://localhost:3000/api/v1/shorten \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://example.com"}'
+```
+
 ## API Endpoints
 
 ### 1. Shorten URL
 
 **POST** `/api/v1/shorten`
 
+**Authentication:** Required (API Key)
+
 ```bash
 curl -X POST http://localhost:3000/api/v1/shorten \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer your-api-key-here" \
   -d '{"url": "https://www.example.com/very/long/url"}'
 ```
 
@@ -138,8 +167,11 @@ curl http://localhost:3000/api/v1/stats/aBc123
 
 **DELETE** `/api/v1/delete/:code`
 
+**Authentication:** Required (API Key)
+
 ```bash
-curl -X DELETE http://localhost:3000/api/v1/delete/aBc123
+curl -X DELETE http://localhost:3000/api/v1/delete/aBc123 \
+  -H "Authorization: Bearer your-api-key-here"
 ```
 
 **Response:**

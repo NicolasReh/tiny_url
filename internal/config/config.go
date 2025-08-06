@@ -20,6 +20,7 @@ type Config struct {
 	RedisPort    string
 	RedisPass    string
 	CacheTTL     string
+	APIKey       string
 }
 
 func Load() *Config {
@@ -39,6 +40,7 @@ func Load() *Config {
 		RedisPort:    getEnv("REDIS_PORT", "6380"),
 		RedisPass:    getEnv("REDIS_PASSWORD", ""),
 		CacheTTL:     getEnv("CACHE_TTL", "24h"),
+		APIKey:       getEnv("API_KEY", ""),
 	}
 }
 

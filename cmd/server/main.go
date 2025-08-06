@@ -5,6 +5,7 @@ import (
 	"tiny_url/internal/config"
 	"tiny_url/internal/database"
 	"tiny_url/internal/handlers"
+	"tiny_url/internal/middleware"
 	"tiny_url/internal/repository"
 	"tiny_url/internal/service"
 
@@ -63,11 +64,11 @@ func main() {
 
 	api := app.Group("/api/v1")
 
-	api.Post("/shorten", urlHandler.ShortenURL)
+	api.Post("/shorten", middleware.APIKeyAuth(cfg.APIKey), urlHandler.ShortenURL)
 
-		api.Get("/stats/:code", urlHandler.GetURLStats)
-	
-	api.Delete("/delete/:code", urlHandler.DeleteURL)
+	api.Get("/stats/:code", urlHandler.GetURLStats)
+
+	api.Delete("/delete/:code", middleware.APIKeyAuth(cfg.APIKey), urlHandler.DeleteURL)
 
 	app.Get("/:code", urlHandler.RedirectToOriginal)
 
