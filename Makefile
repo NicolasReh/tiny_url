@@ -11,7 +11,7 @@ dev: ## Start local development
 
 build: ## Build application
 	go mod tidy
-	go build -o bin/tiny_url ./cmd/server
+	go build -o bin/tiny_url.o ./cmd/server
 
 docker-up: ## Start all Docker services
 	docker compose up -d
