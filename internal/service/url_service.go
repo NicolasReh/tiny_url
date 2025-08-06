@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"fmt"
 	"net/url"
-	"time"
 
 	"tiny_url/internal/config"
 	"tiny_url/internal/models"
@@ -61,7 +60,7 @@ func (s *urlService) ShortenURL(originalURL string) (*models.ShortenResponse, er
 	}
 
 	ctx := context.Background()
-	s.cacheRepo.Set(ctx, shortCode, urlModel, 24*time.Hour)
+	s.cacheRepo.Set(ctx, shortCode, urlModel, s.config.GetCacheTTL())
 
 	shortURL := fmt.Sprintf("%s/%s", s.config.BaseURL, shortCode)
 
@@ -87,7 +86,7 @@ func (s *urlService) GetOriginalURL(shortCode string) (*models.URL, error) {
 			return nil, fmt.Errorf("error searching URL: %w", err)
 		}
 
-		s.cacheRepo.Set(ctx, shortCode, urlModel, 24*time.Hour)
+		s.cacheRepo.Set(ctx, shortCode, urlModel, s.config.GetCacheTTL())
 	} else if err != nil {
 		urlModel, err = s.urlRepo.GetByShortCode(shortCode)
 		if err == sql.ErrNoRows {

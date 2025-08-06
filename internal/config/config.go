@@ -3,6 +3,7 @@ package config
 import (
 	"log"
 	"os"
+	"time"
 
 	"github.com/joho/godotenv"
 )
@@ -18,6 +19,7 @@ type Config struct {
 	RedisHost    string
 	RedisPort    string
 	RedisPass    string
+	CacheTTL     string
 }
 
 func Load() *Config {
@@ -36,6 +38,7 @@ func Load() *Config {
 		RedisHost:    getEnv("REDIS_HOST", "localhost"),
 		RedisPort:    getEnv("REDIS_PORT", "6380"),
 		RedisPass:    getEnv("REDIS_PASSWORD", ""),
+		CacheTTL:     getEnv("CACHE_TTL", "24h"),
 	}
 }
 
@@ -44,4 +47,13 @@ func getEnv(key, defaultValue string) string {
 		return value
 	}
 	return defaultValue
+}
+
+func (c *Config) GetCacheTTL() time.Duration {
+	duration, err := time.ParseDuration(c.CacheTTL)
+	if err != nil {
+		log.Printf("Invalid CACHE_TTL format '%s', using default 24h", c.CacheTTL)
+		return 24 * time.Hour
+	}
+	return duration
 }

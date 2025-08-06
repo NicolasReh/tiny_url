@@ -46,7 +46,20 @@ tiny_url/
 Copy the `.env.example` file to `.env` and adjust the variables according to your environment:
 
 ```bash
-cp .env.example .env
+# 30 minutes
+CACHE_TTL=30m
+
+# 2 hours
+CACHE_TTL=2h
+
+# 1 day (default)
+CACHE_TTL=24h
+
+# 1 week  
+CACHE_TTL=168h
+
+# No cache (use with caution)
+CACHE_TTL=0s
 ```
 
 ### Local Development
@@ -185,7 +198,7 @@ CREATE TABLE urls (
 
 - **Key:** `short_code`
 - **Value:** JSON of URL object
-- **TTL:** 24 hours
+- **TTL:** Configurable via `CACHE_TTL` environment variable (default: 24h)
 
 ## Docker Configuration
 
