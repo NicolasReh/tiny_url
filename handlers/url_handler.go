@@ -34,41 +34,37 @@ func (h *URLHandler) ShortenURL(c *fiber.Ctx) error {
 	var req models.ShortenRequest
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "Formato de request inválido",
+			"error": "Invalid request format",
 		})
 	}
 
-	// Validar que la URL sea válida
 	if _, err := url.ParseRequestURI(req.URL); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "URL inválida",
+			"error": "Invalid URL",
 		})
 	}
 
-	// Generar código corto único
 	var shortCode string
 	var err error
 	for {
 		shortCode, err = utils.GenerateShortCode(6)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-				"error": "Error generando código corto",
+				"error": "Error generating short code",
 			})
 		}
 
-		// Verificar que el código no exista
 		_, err = h.postgres.GetURLByShortCode(shortCode)
 		if err == sql.ErrNoRows {
-			break // Código único encontrado
+			break
 		}
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-				"error": "Error verificando código corto",
+				"error": "Error verifying short code",
 			})
 		}
 	}
 
-	// Crear URL en la base de datos
 	urlModel := &models.URL{
 		ShortCode:   shortCode,
 		OriginalURL: req.URL,
@@ -76,11 +72,10 @@ func (h *URLHandler) ShortenURL(c *fiber.Ctx) error {
 
 	if err := h.postgres.SaveURL(urlModel); err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": "Error guardando URL",
+			"error": "Error saving URL",
 		})
 	}
 
-	// Guardar en caché (expira en 24 horas)
 	ctx := context.Background()
 	h.redis.Set(ctx, shortCode, urlModel, 24*time.Hour)
 
@@ -99,7 +94,7 @@ func (h *URLHandler) RedirectToOriginal(c *fiber.Ctx) error {
 	shortCode := c.Params("code")
 	if shortCode == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "Código corto requerido",
+			"error": "Short code required",
 		})
 	}
 
@@ -107,45 +102,39 @@ func (h *URLHandler) RedirectToOriginal(c *fiber.Ctx) error {
 	var urlModel *models.URL
 	var err error
 
-	// Intentar obtener de caché primero
 	urlModel, err = h.redis.Get(ctx, shortCode)
 	if err == redis.Nil {
-		// No está en caché, buscar en base de datos
 		urlModel, err = h.postgres.GetURLByShortCode(shortCode)
 		if err == sql.ErrNoRows {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
-				"error": "URL no encontrada",
+				"error": "URL not found",
 			})
 		}
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-				"error": "Error buscando URL",
+				"error": "Error searching URL",
 			})
 		}
 
-		// Guardar en caché para próximas consultas
 		h.redis.Set(ctx, shortCode, urlModel, 24*time.Hour)
 	} else if err != nil {
-		// Error de caché, intentar con base de datos
 		urlModel, err = h.postgres.GetURLByShortCode(shortCode)
 		if err == sql.ErrNoRows {
 			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
-				"error": "URL no encontrada",
+				"error": "URL not found",
 			})
 		}
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-				"error": "Error buscando URL",
+				"error": "Error searching URL",
 			})
 		}
 	}
 
-	// Incrementar contador de clicks de forma asíncrona
 	go func() {
 		h.postgres.IncrementClicks(shortCode)
 	}()
 
-	// Redirigir a la URL original
 	return c.Redirect(urlModel.OriginalURL, fiber.StatusMovedPermanently)
 }
 
@@ -153,19 +142,19 @@ func (h *URLHandler) GetURLStats(c *fiber.Ctx) error {
 	shortCode := c.Params("code")
 	if shortCode == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "Código corto requerido",
+			"error": "Short code required",
 		})
 	}
 
 	urlModel, err := h.postgres.GetURLByShortCode(shortCode)
 	if err == sql.ErrNoRows {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
-			"error": "URL no encontrada",
+			"error": "URL not found",
 		})
 	}
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": "Error buscando URL",
+			"error": "Error searching URL",
 		})
 	}
 

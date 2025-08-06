@@ -1,27 +1,27 @@
 # TinyURL Service
 
-Un servicio simple de acortador de URLs desarrollado en Go usando el framework Fiber, con Redis como caché y PostgreSQL para persistencia.
+A simple URL shortener service developed in Go using the Fiber framework, with Redis as cache and PostgreSQL for persistence.
 
-## Características
+## Features
 
-- ✅ Acortamiento de URLs largas a formato `https://me.li/XXYYZZ`
-- ✅ Redirección desde URLs cortas a URLs originales
-- ✅ Caché con Redis para alta performance
-- ✅ Persistencia con PostgreSQL
-- ✅ API REST con Fiber
-- ✅ Dockerizado completamente
-- ✅ Contador de clicks
-- ✅ Estadísticas de URLs
+- ✅ URL shortening to `https://me.li/XXYYZZ` format
+- ✅ Redirection from short URLs to original URLs
+- ✅ Redis cache for high performance
+- ✅ PostgreSQL persistence
+- ✅ REST API with Fiber
+- ✅ Fully dockerized
+- ✅ Click counter
+- ✅ URL statistics
 
-## Estructura del Proyecto
+## Project Structure
 
 ```
 tiny_url/
-├── config/          # Configuración de la aplicación
-├── database/        # Conexiones a PostgreSQL y Redis
-├── handlers/        # Controladores HTTP
-├── models/          # Modelos de datos
-├── utils/           # Utilidades (generador de códigos)
+├── config/          # Application configuration
+├── database/        # PostgreSQL and Redis connections
+├── handlers/        # HTTP controllers
+├── models/          # Data models
+├── utils/           # Utilities (short code generator)
 ├── docker-compose.yml
 ├── Dockerfile
 ├── Makefile
@@ -29,47 +29,47 @@ tiny_url/
 └── README.md
 ```
 
-## Instalación y Configuración
+## Installation and Configuration
 
-### Prerrequisitos
+### Prerequisites
 
 - Go 1.21+
-- Docker y Docker Compose
-- Make (opcional)
+- Docker and Docker Compose
+- Make (optional)
 
-### Variables de Entorno
+### Environment Variables
 
-Copia el archivo `.env.example` a `.env` y ajusta las variables según tu entorno:
+Copy the `.env.example` file to `.env` and adjust the variables according to your environment:
 
 ```bash
 cp .env.example .env
 ```
 
-### Desarrollo Local
+### Local Development
 
 ```bash
-# Usando Makefile
+# Using Makefile
 make dev
 
-# O manualmente
-docker-compose up -d postgres redis
+# Or manually
+docker compose up -d postgres redis
 go mod tidy
 go run main.go
 ```
 
-### Despliegue con Docker
+### Docker Deployment
 
 ```bash
-# Levantar todos los servicios
+# Start all services
 make docker-up
 
-# O manualmente
-docker-compose up -d
+# Or manually
+docker compose up -d
 ```
 
 ## API Endpoints
 
-### 1. Acortar URL
+### 1. Shorten URL
 
 **POST** `/api/v1/shorten`
 
@@ -79,7 +79,7 @@ curl -X POST http://localhost:3000/api/v1/shorten \
   -d '{"url": "https://www.example.com/very/long/url"}'
 ```
 
-**Respuesta:**
+**Response:**
 ```json
 {
   "short_url": "https://me.li/aBc123",
@@ -88,7 +88,7 @@ curl -X POST http://localhost:3000/api/v1/shorten \
 }
 ```
 
-### 2. Redirección
+### 2. Redirection
 
 **GET** `/:code`
 
@@ -96,9 +96,9 @@ curl -X POST http://localhost:3000/api/v1/shorten \
 curl -L http://localhost:3000/aBc123
 ```
 
-Redirige automáticamente a la URL original.
+Automatically redirects to the original URL.
 
-### 3. Estadísticas
+### 3. Statistics
 
 **GET** `/api/v1/stats/:code`
 
@@ -106,7 +106,7 @@ Redirige automáticamente a la URL original.
 curl http://localhost:3000/api/v1/stats/aBc123
 ```
 
-**Respuesta:**
+**Response:**
 ```json
 {
   "short_code": "aBc123",
@@ -116,7 +116,7 @@ curl http://localhost:3000/api/v1/stats/aBc123
 }
 ```
 
-### 4. Salud del Servicio
+### 4. Health Check
 
 **GET** `/health`
 
@@ -124,7 +124,7 @@ curl http://localhost:3000/api/v1/stats/aBc123
 curl http://localhost:3000/health
 ```
 
-**Respuesta:**
+**Response:**
 ```json
 {
   "status": "ok",
@@ -132,38 +132,38 @@ curl http://localhost:3000/health
 }
 ```
 
-## Comandos Make
+## Make Commands
 
 ```bash
-make help          # Mostrar ayuda
-make dev           # Desarrollo local
-make build         # Compilar aplicación
-make docker-up     # Levantar servicios Docker
-make docker-down   # Detener servicios Docker
-make test          # Ejecutar tests
-make clean         # Limpiar archivos generados
-make logs          # Ver logs de servicios
+make help          # Show help
+make dev           # Local development
+make build         # Build application
+make docker-up     # Start Docker services
+make docker-down   # Stop Docker services
+make test          # Run tests
+make clean         # Clean generated files
+make logs          # View service logs
 ```
 
-## Arquitectura
+## Architecture
 
-### Flujo de Acortamiento
-1. Cliente envía URL larga via POST
-2. Se valida la URL
-3. Se genera código corto único (6 caracteres)
-4. Se guarda en PostgreSQL
-5. Se cachea en Redis (24h TTL)
-6. Se retorna URL corta
+### Shortening Flow
+1. Client sends long URL via POST
+2. URL is validated
+3. Unique short code is generated (6 characters)
+4. Saved to PostgreSQL
+5. Cached in Redis (24h TTL)
+6. Short URL is returned
 
-### Flujo de Redirección
-1. Cliente accede a URL corta
-2. Se busca en caché Redis
-3. Si no está en caché, se busca en PostgreSQL
-4. Se actualiza caché para futuros accesos
-5. Se incrementa contador de clicks (async)
-6. Se redirige a URL original
+### Redirection Flow
+1. Client accesses short URL
+2. Search in Redis cache
+3. If not in cache, search in PostgreSQL
+4. Update cache for future accesses
+5. Increment click counter (async)
+6. Redirect to original URL
 
-## Base de Datos
+## Database
 
 ### PostgreSQL Schema
 
@@ -180,30 +180,30 @@ CREATE TABLE urls (
 ### Redis Cache
 
 - **Key:** `short_code`
-- **Value:** JSON del objeto URL
-- **TTL:** 24 horas
+- **Value:** JSON of URL object
+- **TTL:** 24 hours
 
-## Configuración Docker
+## Docker Configuration
 
-### Servicios
+### Services
 
-- **PostgreSQL:** Puerto 5432
-- **Redis:** Puerto 6379  
-- **App:** Puerto 3000
+- **PostgreSQL:** Port 5433
+- **Redis:** Port 6380  
+- **App:** Port 3000
 
-### Volúmenes Persistentes
+### Persistent Volumes
 
-- `postgres_data`: Datos de PostgreSQL
-- `redis_data`: Datos de Redis
+- `postgres_data`: PostgreSQL data
+- `redis_data`: Redis data
 
-## Desarrollo
+## Development
 
-### Agregar Nueva Funcionalidad
+### Adding New Features
 
-1. Definir modelo en `models/`
-2. Implementar lógica de base de datos en `database/`
-3. Crear handler en `handlers/`
-4. Agregar ruta en `main.go`
+1. Define model in `models/`
+2. Implement database logic in `database/`
+3. Create handler in `handlers/`
+4. Add route in `main.go`
 
 ### Testing
 
@@ -211,26 +211,26 @@ CREATE TABLE urls (
 make test
 ```
 
-## Monitoreo
+## Monitoring
 
 ### Logs
 
 ```bash
-# Ver logs de todos los servicios
+# View logs of all services
 make logs
 
-# Ver logs específicos
-docker-compose logs -f app
-docker-compose logs -f postgres
-docker-compose logs -f redis
+# View specific logs
+docker compose logs -f app
+docker compose logs -f postgres
+docker compose logs -f redis
 ```
 
-### Métricas
+### Metrics
 
-- Endpoint `/health` para health checks
-- Estadísticas de clicks por URL
-- Logs estructurados con Fiber logger
+- `/health` endpoint for health checks
+- Click statistics per URL
+- Structured logs with Fiber logger
 
-## Licencia
+## License
 
 MIT License

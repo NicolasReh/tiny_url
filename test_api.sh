@@ -17,7 +17,6 @@ RESPONSE=$(curl -s -X POST "$BASE_URL/api/v1/shorten" \
 
 echo "$RESPONSE" | jq '.'
 
-# Extract short code for next tests
 SHORT_CODE=$(echo "$RESPONSE" | jq -r '.short_code')
 
 if [ "$SHORT_CODE" != "null" ] && [ "$SHORT_CODE" != "" ]; then
