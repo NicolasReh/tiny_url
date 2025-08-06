@@ -65,7 +65,9 @@ func main() {
 
 	api.Post("/shorten", urlHandler.ShortenURL)
 
-	api.Get("/stats/:code", urlHandler.GetURLStats)
+		api.Get("/stats/:code", urlHandler.GetURLStats)
+	
+	api.Delete("/delete/:code", urlHandler.DeleteURL)
 
 	app.Get("/:code", urlHandler.RedirectToOriginal)
 

@@ -28,6 +28,18 @@ if [ "$SHORT_CODE" != "null" ] && [ "$SHORT_CODE" != "" ]; then
   echo ""
   echo "4. Getting URL statistics..."
   curl -s "$BASE_URL/api/v1/stats/$SHORT_CODE" | jq '.'
+  
+  echo ""
+  echo "5. Testing soft delete..."
+  curl -s -X DELETE "$BASE_URL/api/v1/delete/$SHORT_CODE" | jq '.'
+  
+  echo ""
+  echo "6. Verifying URL is deleted (should return 404)..."
+  curl -s "$BASE_URL/api/v1/stats/$SHORT_CODE" | jq '.'
+  
+  echo ""
+  echo "7. Testing redirect after delete (should return 404)..."
+  curl -s "$BASE_URL/$SHORT_CODE" | jq '.'
 else
   echo "❌ Error: Could not create short URL"
 fi

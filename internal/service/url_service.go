@@ -115,3 +115,16 @@ func (s *urlService) GetURLStats(shortCode string) (*models.URL, error) {
 
 	return urlModel, nil
 }
+
+func (s *urlService) DeleteURL(shortCode string) error {
+	if err := s.urlRepo.SoftDelete(shortCode); err != nil {
+		return fmt.Errorf("error deleting URL: %w", err)
+	}
+
+	ctx := context.Background()
+	if err := s.cacheRepo.Delete(ctx, shortCode); err != nil {
+		return fmt.Errorf("error removing from cache: %w", err)
+	}
+
+	return nil
+}

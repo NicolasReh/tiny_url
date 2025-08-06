@@ -48,6 +48,10 @@ func (r *RedisCache) Get(ctx context.Context, key string) (*models.URL, error) {
 	return &url, nil
 }
 
+func (r *RedisCache) Delete(ctx context.Context, key string) error {
+	return r.client.Del(ctx, key).Err()
+}
+
 func (r *RedisCache) Close() error {
 	return r.client.Close()
 }

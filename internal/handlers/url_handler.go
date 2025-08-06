@@ -92,3 +92,29 @@ func (h *URLHandler) GetURLStats(c *fiber.Ctx) error {
 		"clicks":       urlModel.Clicks,
 	})
 }
+
+func (h *URLHandler) DeleteURL(c *fiber.Ctx) error {
+	shortCode := c.Params("code")
+	if shortCode == "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": "Short code required",
+		})
+	}
+
+	err := h.urlService.DeleteURL(shortCode)
+	if err != nil {
+		if strings.Contains(err.Error(), "not found") || strings.Contains(err.Error(), "already deleted") {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+				"error": err.Error(),
+			})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+
+	return c.JSON(fiber.Map{
+		"message":    "URL deleted successfully",
+		"short_code": shortCode,
+	})
+}

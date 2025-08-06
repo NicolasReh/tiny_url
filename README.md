@@ -12,6 +12,7 @@ A simple URL shortener service developed in Go using the Fiber framework, with R
 - ✅ Fully dockerized
 - ✅ Click counter
 - ✅ URL statistics
+- ✅ Soft delete functionality
 
 ## Project Structure
 
@@ -133,7 +134,23 @@ curl http://localhost:3000/api/v1/stats/aBc123
 }
 ```
 
-### 4. Health Check
+### 4. Delete URL (Soft Delete)
+
+**DELETE** `/api/v1/delete/:code`
+
+```bash
+curl -X DELETE http://localhost:3000/api/v1/delete/aBc123
+```
+
+**Response:**
+```json
+{
+  "message": "URL deleted successfully",
+  "short_code": "aBc123"
+}
+```
+
+### 5. Health Check
 
 **GET** `/health`
 
@@ -190,9 +207,12 @@ CREATE TABLE urls (
     short_code VARCHAR(6) NOT NULL UNIQUE,
     original_url TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    clicks INTEGER DEFAULT 0
+    clicks INTEGER DEFAULT 0,
+    deleted_at TIMESTAMP NULL
 );
 ```
+
+**Soft Delete**: URLs are not physically deleted, but marked with `deleted_at` timestamp. Deleted URLs are automatically filtered out from all queries.
 
 ### Redis Cache
 

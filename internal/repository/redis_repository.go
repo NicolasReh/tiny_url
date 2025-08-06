@@ -22,3 +22,7 @@ func (r *redisRepository) Set(ctx context.Context, key string, url *models.URL, 
 func (r *redisRepository) Get(ctx context.Context, key string) (*models.URL, error) {
 	return r.cache.Get(ctx, key)
 }
+
+func (r *redisRepository) Delete(ctx context.Context, key string) error {
+	return r.cache.Delete(ctx, key)
+}
