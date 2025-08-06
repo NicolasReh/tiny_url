@@ -1,26 +1,29 @@
 package main
 
 import (
-	"log"
 	"tiny_url/internal/config"
 	"tiny_url/internal/database"
 	"tiny_url/internal/handlers"
+	"tiny_url/internal/logger"
 	"tiny_url/internal/middleware"
 	"tiny_url/internal/repository"
 	"tiny_url/internal/service"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
-	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
+	"go.uber.org/zap"
 )
 
 func main() {
+	logger.Init()
+	defer logger.Sync()
+
 	cfg := config.Load()
 
 	postgres, err := database.NewPostgres(cfg)
 	if err != nil {
-		log.Fatal("Error connecting to PostgreSQL:", err)
+		logger.Fatal("Error connecting to PostgreSQL", zap.Error(err))
 	}
 	defer postgres.Close()
 
@@ -47,7 +50,7 @@ func main() {
 		},
 	})
 
-	app.Use(logger.New())
+	app.Use(middleware.StructuredLogging())
 	app.Use(recover.New())
 	app.Use(cors.New(cors.Config{
 		AllowOrigins: "*",
@@ -75,6 +78,8 @@ func main() {
 
 	app.Get("/:code", urlHandler.RedirectToOriginal)
 
-	log.Printf("🚀 Server started on port %s", cfg.Port)
-	log.Fatal(app.Listen(":" + cfg.Port))
+	logger.Info("🚀 Server started", zap.String("port", cfg.Port))
+	if err := app.Listen(":" + cfg.Port); err != nil {
+		logger.Fatal("Server stopped", zap.Error(err))
+	}
 }

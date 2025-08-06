@@ -1,0 +1,203 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "TinyURL Logs & Traces",
+    "tags": ["tinyurl", "logs", "traces"],
+    "style": "dark",
+    "timezone": "browser",
+    "refresh": "10s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "Application Logs",
+        "type": "logs",
+        "targets": [
+          {
+            "expr": "{job=\"tiny_url_app\"}",
+            "refId": "A"
+          }
+        ],
+        "gridPos": {
+          "h": 12,
+          "w": 24,
+          "x": 0,
+          "y": 0
+        },
+        "options": {
+          "showTime": true,
+          "showLabels": true,
+          "showCommonLabels": false,
+          "wrapLogMessage": true,
+          "prettifyLogMessage": false,
+          "enableLogDetails": true,
+          "sortOrder": "Descending",
+          "dedupStrategy": "none",
+          "enableDetails": true
+        }
+      },
+      {
+        "id": 2,
+        "title": "Error Logs",
+        "type": "logs",
+        "targets": [
+          {
+            "expr": "{job=\"tiny_url_app\", level=\"error\"}",
+            "refId": "A"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 12
+        },
+        "options": {
+          "showTime": true,
+          "showLabels": true,
+          "showCommonLabels": false,
+          "wrapLogMessage": true,
+          "prettifyLogMessage": false,
+          "enableLogDetails": true,
+          "sortOrder": "Descending",
+          "dedupStrategy": "none",
+          "enableDetails": true
+        }
+      },
+      {
+        "id": 3,
+        "title": "HTTP Request Logs",
+        "type": "logs",
+        "targets": [
+          {
+            "expr": "{job=\"tiny_url_app\"} |= \"HTTP request\"",
+            "refId": "A"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 12
+        },
+        "options": {
+          "showTime": true,
+          "showLabels": true,
+          "showCommonLabels": false,
+          "wrapLogMessage": true,
+          "prettifyLogMessage": false,
+          "enableLogDetails": true,
+          "sortOrder": "Descending",
+          "dedupStrategy": "none",
+          "enableDetails": true
+        }
+      },
+      {
+        "id": 4,
+        "title": "URL Operations",
+        "type": "logs",
+        "targets": [
+          {
+            "expr": "{job=\"tiny_url_app\"} |= \"URL\"",
+            "refId": "A"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 20
+        },
+        "options": {
+          "showTime": true,
+          "showLabels": true,
+          "showCommonLabels": false,
+          "wrapLogMessage": true,
+          "prettifyLogMessage": false,
+          "enableLogDetails": true,
+          "sortOrder": "Descending",
+          "dedupStrategy": "none",
+          "enableDetails": true
+        }
+      },
+      {
+        "id": 5,
+        "title": "Cache Operations",
+        "type": "logs",
+        "targets": [
+          {
+            "expr": "{job=\"tiny_url_app\"} |= \"cache\"",
+            "refId": "A"
+          }
+        ],
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 20
+        },
+        "options": {
+          "showTime": true,
+          "showLabels": true,
+          "showCommonLabels": false,
+          "wrapLogMessage": true,
+          "prettifyLogMessage": false,
+          "enableLogDetails": true,
+          "sortOrder": "Descending",
+          "dedupStrategy": "none",
+          "enableDetails": true
+        }
+      },
+      {
+        "id": 6,
+        "title": "Log Level Distribution",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "count_over_time({job=\"tiny_url_app\", level=\"error\"}[5m])",
+            "legendFormat": "Errors",
+            "refId": "A"
+          },
+          {
+            "expr": "count_over_time({job=\"tiny_url_app\", level=\"warn\"}[5m])",
+            "legendFormat": "Warnings",
+            "refId": "B"
+          },
+          {
+            "expr": "count_over_time({job=\"tiny_url_app\", level=\"info\"}[5m])",
+            "legendFormat": "Info",
+            "refId": "C"
+          },
+          {
+            "expr": "count_over_time({job=\"tiny_url_app\", level=\"debug\"}[5m])",
+            "legendFormat": "Debug",
+            "refId": "D"
+          }
+        ],
+        "gridPos": {
+          "h": 6,
+          "w": 24,
+          "x": 0,
+          "y": 28
+        },
+        "options": {
+          "colorMode": "value",
+          "graphMode": "area",
+          "justifyMode": "auto",
+          "orientation": "auto",
+          "reduceOptions": {
+            "calcs": ["lastNotNull"],
+            "fields": "",
+            "values": false
+          },
+          "textMode": "auto"
+        }
+      }
+    ]
+  },
+  "inputs": [],
+  "overwrite": true
+} 

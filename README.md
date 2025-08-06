@@ -12,6 +12,8 @@ A simple URL shortener service developed in Go using the Fiber framework, with R
 - ✅ API Key authentication for protected endpoints
 - ✅ Prometheus metrics and monitoring
 - ✅ Grafana dashboards for visualization
+- ✅ Structured logging with Zap
+- ✅ Jaeger tracing (ready for implementation)
 - ✅ Fully dockerized
 - ✅ Click counter
 - ✅ URL statistics
@@ -273,6 +275,9 @@ CREATE TABLE urls (
 - **App:** Port 3000
 - **Prometheus:** Port 9090
 - **Grafana:** Port 3001
+- **Jaeger:** Port 16686 (UI), 14268 (Collector)
+- **Loki:** Port 3100
+- **Promtail:** Port 9080
 
 ### Persistent Volumes
 
@@ -344,7 +349,40 @@ make grafana-status  # Check Grafana status and dashboards
 make grafana-logs    # View Grafana logs
 ```
 
+### Jaeger Tracing
+
+Access Jaeger UI at: http://localhost:16686
+
+Jaeger is ready for distributed tracing implementation. Currently configured for:
+- Trace collection on port 14268
+- Web UI on port 16686
+- All-in-one deployment for development
+
+### Loki Log Aggregation
+
+Loki is configured to collect and store application logs:
+- Log aggregation on port 3100
+- Structured log parsing with Promtail
+- Integration with Grafana for log visualization
+- Support for JSON log format from Zap
+
+### Grafana Observability Stack
+
+Grafana now provides complete observability with:
+- **Metrics**: Prometheus integration for application metrics
+- **Logs**: Loki integration for structured log visualization
+- **Traces**: Jaeger integration for distributed tracing
+- **Dashboards**: Pre-configured dashboards for logs and traces
+
 ### Logs
+
+The application now uses structured logging with Zap, providing:
+- JSON formatted logs
+- Structured fields for easy parsing
+- Different log levels (DEBUG, INFO, WARN, ERROR)
+- Request tracking with correlation IDs
+- Integration with Loki for log aggregation
+- Real-time log visualization in Grafana
 
 ```bash
 # View logs of all services
@@ -356,6 +394,9 @@ docker compose logs -f postgres
 docker compose logs -f redis
 docker compose logs -f prometheus
 docker compose logs -f grafana
+docker compose logs -f jaeger
+docker compose logs -f loki
+docker compose logs -f promtail
 ```
 
 ### Metrics
