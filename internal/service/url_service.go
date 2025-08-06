@@ -7,6 +7,7 @@ import (
 	"net/url"
 
 	"tiny_url/internal/config"
+	"tiny_url/internal/middleware"
 	"tiny_url/internal/models"
 	"tiny_url/internal/repository"
 	"tiny_url/internal/utils"
@@ -62,6 +63,8 @@ func (s *urlService) ShortenURL(originalURL string) (*models.ShortenResponse, er
 	ctx := context.Background()
 	s.cacheRepo.Set(ctx, shortCode, urlModel, s.config.GetCacheTTL())
 
+	middleware.IncrementURLShorten()
+
 	shortURL := fmt.Sprintf("%s/%s", s.config.BaseURL, shortCode)
 
 	return &models.ShortenResponse{
@@ -78,6 +81,7 @@ func (s *urlService) GetOriginalURL(shortCode string) (*models.URL, error) {
 
 	urlModel, err = s.cacheRepo.Get(ctx, shortCode)
 	if err == redis.Nil {
+		middleware.IncrementCacheMiss()
 		urlModel, err = s.urlRepo.GetByShortCode(shortCode)
 		if err == sql.ErrNoRows {
 			return nil, fmt.Errorf("URL not found")
@@ -88,6 +92,7 @@ func (s *urlService) GetOriginalURL(shortCode string) (*models.URL, error) {
 
 		s.cacheRepo.Set(ctx, shortCode, urlModel, s.config.GetCacheTTL())
 	} else if err != nil {
+		middleware.IncrementCacheMiss()
 		urlModel, err = s.urlRepo.GetByShortCode(shortCode)
 		if err == sql.ErrNoRows {
 			return nil, fmt.Errorf("URL not found")
@@ -95,7 +100,11 @@ func (s *urlService) GetOriginalURL(shortCode string) (*models.URL, error) {
 		if err != nil {
 			return nil, fmt.Errorf("error searching URL: %w", err)
 		}
+	} else {
+		middleware.IncrementCacheHit()
 	}
+
+	middleware.IncrementURLRedirect()
 
 	go func() {
 		s.urlRepo.IncrementClicks(shortCode)
@@ -125,6 +134,8 @@ func (s *urlService) DeleteURL(shortCode string) error {
 	if err := s.cacheRepo.Delete(ctx, shortCode); err != nil {
 		return fmt.Errorf("error removing from cache: %w", err)
 	}
+
+	middleware.IncrementURLDelete()
 
 	return nil
 }

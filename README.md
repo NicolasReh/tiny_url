@@ -10,6 +10,8 @@ A simple URL shortener service developed in Go using the Fiber framework, with R
 - ✅ PostgreSQL persistence
 - ✅ REST API with Fiber
 - ✅ API Key authentication for protected endpoints
+- ✅ Prometheus metrics and monitoring
+- ✅ Grafana dashboards for visualization
 - ✅ Fully dockerized
 - ✅ Click counter
 - ✅ URL statistics
@@ -198,6 +200,16 @@ curl http://localhost:3000/health
 }
 ```
 
+### 6. Metrics
+
+**GET** `/metrics`
+
+```bash
+curl http://localhost:3000/metrics
+```
+
+Returns Prometheus metrics in text format.
+
 ## Make Commands
 
 ```bash
@@ -259,11 +271,15 @@ CREATE TABLE urls (
 - **PostgreSQL:** Port 5433
 - **Redis:** Port 6380  
 - **App:** Port 3000
+- **Prometheus:** Port 9090
+- **Grafana:** Port 3001
 
 ### Persistent Volumes
 
 - `postgres_data`: PostgreSQL data
 - `redis_data`: Redis data
+- `prometheus_data`: Prometheus data
+- `grafana_data`: Grafana data
 
 ## Development
 
@@ -292,6 +308,42 @@ make test
 
 ## Monitoring
 
+### Prometheus Metrics
+
+The application exposes Prometheus metrics at `/metrics` endpoint. Available metrics:
+
+- `http_requests_total` - Total HTTP requests by method, endpoint, and status
+- `http_request_duration_seconds` - HTTP request duration histogram
+- `url_shorten_total` - Total URLs shortened
+- `url_redirect_total` - Total URL redirects
+- `url_delete_total` - Total URLs deleted
+- `cache_hit_total` - Total cache hits
+- `cache_miss_total` - Total cache misses
+
+### Prometheus Dashboard
+
+Access Prometheus UI at: http://localhost:9090
+
+### Grafana Dashboard
+
+Access Grafana UI at: http://localhost:3001
+
+**Default credentials:**
+- Username: `admin`
+- Password: `admin`
+
+The TinyURL Service dashboard will be automatically loaded with:
+- HTTP request rate and response time
+- Business metrics (shorten, redirect, delete rates)
+- Cache performance metrics
+- Total counters for all operations
+
+**Troubleshooting:**
+```bash
+make grafana-status  # Check Grafana status and dashboards
+make grafana-logs    # View Grafana logs
+```
+
 ### Logs
 
 ```bash
@@ -302,11 +354,14 @@ make logs
 docker compose logs -f app
 docker compose logs -f postgres
 docker compose logs -f redis
+docker compose logs -f prometheus
+docker compose logs -f grafana
 ```
 
 ### Metrics
 
 - `/health` endpoint for health checks
+- `/metrics` endpoint for Prometheus metrics
 - Click statistics per URL
 - Structured logs with Fiber logger
 

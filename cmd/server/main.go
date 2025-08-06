@@ -54,6 +54,7 @@ func main() {
 		AllowMethods: "GET,POST,HEAD,PUT,DELETE,PATCH,OPTIONS",
 		AllowHeaders: "Origin,Content-Type,Accept,Authorization",
 	}))
+	app.Use(middleware.PrometheusMiddleware())
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{
@@ -61,6 +62,8 @@ func main() {
 			"service": "TinyURL",
 		})
 	})
+
+	app.Get("/metrics", middleware.MetricsHandler())
 
 	api := app.Group("/api/v1")
 
