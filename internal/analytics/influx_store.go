@@ -76,22 +76,17 @@ func (s *InfluxStore) GetURLStats(shortCode string, from, to *time.Time) (*model
 		return nil, err
 	}
 
-	// Por ahora, ClicksByCountry será un mapa vacío hasta implementar geolocalización
-	clicksByCountry := make(map[string]int64)
-
-	// Obtener fecha de creación y último click
 	createdAt, lastClick := s.getTimeStats(shortCode, timeRange)
 
 	return &models.URLStats{
-		ShortCode:       shortCode,
-		TotalClicks:     totalClicks,
-		UniqueClicks:    uniqueClicks,
-		ClicksByDay:     clicksByDay,
-		ClicksByCountry: clicksByCountry,
-		TopReferers:     topReferers,
-		TopUserAgents:   topUserAgents,
-		CreatedAt:       createdAt,
-		LastClick:       lastClick,
+		ShortCode:     shortCode,
+		TotalClicks:   totalClicks,
+		UniqueClicks:  uniqueClicks,
+		ClicksByDay:   clicksByDay,
+		TopReferers:   topReferers,
+		TopUserAgents: topUserAgents,
+		CreatedAt:     createdAt,
+		LastClick:     lastClick,
 	}, nil
 }
 
@@ -241,12 +236,10 @@ func (s *InfluxStore) getTopUserAgents(shortCode string, tr timeRange) (map[stri
 }
 
 func (s *InfluxStore) getTimeStats(shortCode string, tr timeRange) (time.Time, *time.Time) {
-	// Obtener el primer registro (fecha de creación aproximada)
 	firstQuery := s.buildBaseQuery(shortCode, tr) + `
 		|> sort(columns: ["_time"])
 		|> limit(n: 1)`
 
-	// Obtener el último registro
 	lastQuery := s.buildBaseQuery(shortCode, tr) + `
 		|> sort(columns: ["_time"], desc: true)
 		|> limit(n: 1)`
@@ -254,7 +247,6 @@ func (s *InfluxStore) getTimeStats(shortCode string, tr timeRange) (time.Time, *
 	var createdAt time.Time
 	var lastClick *time.Time
 
-	// Obtener primera fecha
 	if result, err := s.queryAPI.Query(context.Background(), firstQuery); err == nil {
 		for result.Next() {
 			if result.Record().Time() != (time.Time{}) {
@@ -264,7 +256,6 @@ func (s *InfluxStore) getTimeStats(shortCode string, tr timeRange) (time.Time, *
 		}
 	}
 
-	// Obtener última fecha
 	if result, err := s.queryAPI.Query(context.Background(), lastQuery); err == nil {
 		for result.Next() {
 			if result.Record().Time() != (time.Time{}) {
@@ -275,7 +266,6 @@ func (s *InfluxStore) getTimeStats(shortCode string, tr timeRange) (time.Time, *
 		}
 	}
 
-	// Si no encontramos datos, usar el tiempo del rango
 	if createdAt.IsZero() {
 		createdAt = tr.from
 	}

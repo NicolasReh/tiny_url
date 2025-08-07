@@ -26,7 +26,7 @@ func NewKafkaConsumer(cfg *config.Config, store *InfluxStore) *KafkaConsumer {
 		MinBytes:       1,
 		MaxBytes:       10e6,
 		CommitInterval: 1000,
-		StartOffset:    kafka.FirstOffset, // Cambiar a FirstOffset para pruebas
+		StartOffset:    kafka.FirstOffset,
 	})
 
 	return &KafkaConsumer{
