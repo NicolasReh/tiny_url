@@ -21,6 +21,12 @@ type Config struct {
 	RedisPass    string
 	CacheTTL     string
 	APIKey       string
+	KafkaBrokers []string
+	KafkaTopic   string
+	InfluxURL    string
+	InfluxToken  string
+	InfluxOrg    string
+	InfluxBucket string
 }
 
 func Load() *Config {
@@ -41,6 +47,12 @@ func Load() *Config {
 		RedisPass:    getEnv("REDIS_PASSWORD", ""),
 		CacheTTL:     getEnv("CACHE_TTL", "24h"),
 		APIKey:       getEnv("API_KEY", ""),
+		KafkaBrokers: []string{getEnv("KAFKA_BROKERS", "localhost:9092")},
+		KafkaTopic:   getEnv("KAFKA_TOPIC", "url-redirects"),
+		InfluxURL:    getEnv("INFLUX_URL", "http://localhost:8086"),
+		InfluxToken:  getEnv("INFLUX_TOKEN", ""),
+		InfluxOrg:    getEnv("INFLUX_ORG", "tiny-url"),
+		InfluxBucket: getEnv("INFLUX_BUCKET", "url-stats"),
 	}
 }
 

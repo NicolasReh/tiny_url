@@ -1,7 +1,12 @@
 package main
 
 import (
+	"context"
 	"log"
+	"os"
+	"os/signal"
+	"syscall"
+	"tiny_url/internal/analytics"
 	"tiny_url/internal/config"
 	"tiny_url/internal/database"
 	"tiny_url/internal/handlers"
@@ -27,12 +32,27 @@ func main() {
 	redis := database.NewRedis(cfg)
 	defer redis.Close()
 
+	kafkaProducer := analytics.NewKafkaProducer(cfg)
+	defer kafkaProducer.Close()
+
+	influxStore := analytics.NewInfluxStore(cfg)
+	defer influxStore.Close()
+
+	kafkaConsumer := analytics.NewKafkaConsumer(cfg, influxStore)
+	defer kafkaConsumer.Close()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go kafkaConsumer.Start(ctx)
+
 	urlRepo := repository.NewPostgresRepository(postgres)
 	cacheRepo := repository.NewRedisRepository(redis)
 
 	urlService := service.NewURLService(urlRepo, cacheRepo, cfg)
 
 	urlHandler := handlers.NewURLHandler(urlService)
+	analyticsHandler := handlers.NewAnalyticsHandler(influxStore)
+	analyticsMiddleware := middleware.NewAnalyticsMiddleware(kafkaProducer)
 
 	app := fiber.New(fiber.Config{
 		AppName: "TinyURL Service v1.0.0",
@@ -68,7 +88,18 @@ func main() {
 
 	api.Delete("/delete/:code", middleware.APIKeyAuth(cfg.APIKey), urlHandler.DeleteURL)
 
-	app.Get("/:code", urlHandler.RedirectToOriginal)
+	api.Get("/stats/:code", middleware.APIKeyAuth(cfg.APIKey), analyticsHandler.GetURLStats)
+
+	app.Get("/:code", analyticsMiddleware.TrackRedirect(), urlHandler.RedirectToOriginal)
+
+	go func() {
+		sigChan := make(chan os.Signal, 1)
+		signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
+		<-sigChan
+		log.Println("🛑 Shutting down server...")
+		cancel()
+		app.Shutdown()
+	}()
 
 	log.Printf("🚀 Server started on port %s", cfg.Port)
 	log.Fatal(app.Listen(":" + cfg.Port))
