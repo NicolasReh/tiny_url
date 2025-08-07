@@ -20,7 +20,7 @@ docker-down: ## Stop all Docker services
 	docker compose down
 
 docker-build: ## Build Docker image
-	docker build -t tiny_url_app .
+	docker build -t tiny_url-app .
 
 test: ## Run tests
 	go test -v ./...
