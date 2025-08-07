@@ -21,10 +21,6 @@ func (r *postgresRepository) GetByShortCode(shortCode string) (*models.URL, erro
 	return r.db.GetURLByShortCode(shortCode)
 }
 
-func (r *postgresRepository) IncrementClicks(shortCode string) error {
-	return r.db.IncrementClicks(shortCode)
-}
-
 func (r *postgresRepository) SoftDelete(shortCode string) error {
 	return r.db.SoftDeleteURL(shortCode)
 }

@@ -11,8 +11,6 @@ A simple URL shortener service developed in Go using the Fiber framework, with R
 - ✅ REST API with Fiber
 - ✅ API Key authentication for protected endpoints
 - ✅ Fully dockerized
-- ✅ Click counter
-- ✅ URL statistics
 - ✅ Soft delete functionality
 
 ## Project Structure
@@ -100,7 +98,6 @@ The service uses API Key authentication for protected endpoints. Set the `API_KE
 
 **Public Endpoints:**
 - `GET /:code` - Redirect to original URL
-- `GET /api/v1/stats/:code` - Get URL statistics
 - `GET /health` - Health check
 
 **Usage:**
@@ -145,25 +142,7 @@ curl -L http://localhost:3000/aBc123
 
 Automatically redirects to the original URL.
 
-### 3. Statistics
-
-**GET** `/api/v1/stats/:code`
-
-```bash
-curl http://localhost:3000/api/v1/stats/aBc123
-```
-
-**Response:**
-```json
-{
-  "short_code": "aBc123",
-  "original_url": "https://www.example.com/very/long/url",
-  "created_at": "2024-01-15T10:30:00Z",
-  "clicks": 42
-}
-```
-
-### 4. Delete URL (Soft Delete)
+### 3. Delete URL (Soft Delete)
 
 **DELETE** `/api/v1/delete/:code`
 
@@ -182,7 +161,7 @@ curl -X DELETE http://localhost:3000/api/v1/delete/aBc123 \
 }
 ```
 
-### 5. Health Check
+### 4. Health Check
 
 **GET** `/health`
 
@@ -226,8 +205,7 @@ make logs          # View service logs
 2. Search in Redis cache
 3. If not in cache, search in PostgreSQL
 4. Update cache for future accesses
-5. Increment click counter (async)
-6. Redirect to original URL
+5. Redirect to original URL
 
 ## Database
 
@@ -239,7 +217,6 @@ CREATE TABLE urls (
     short_code VARCHAR(6) NOT NULL UNIQUE,
     original_url TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    clicks INTEGER DEFAULT 0,
     deleted_at TIMESTAMP NULL
 );
 ```
@@ -307,7 +284,6 @@ docker compose logs -f redis
 ### Metrics
 
 - `/health` endpoint for health checks
-- Click statistics per URL
 - Structured logs with Fiber logger
 
 ## License

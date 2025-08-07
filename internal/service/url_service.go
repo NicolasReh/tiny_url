@@ -97,22 +97,6 @@ func (s *urlService) GetOriginalURL(shortCode string) (*models.URL, error) {
 		}
 	}
 
-	go func() {
-		s.urlRepo.IncrementClicks(shortCode)
-	}()
-
-	return urlModel, nil
-}
-
-func (s *urlService) GetURLStats(shortCode string) (*models.URL, error) {
-	urlModel, err := s.urlRepo.GetByShortCode(shortCode)
-	if err == sql.ErrNoRows {
-		return nil, fmt.Errorf("URL not found")
-	}
-	if err != nil {
-		return nil, fmt.Errorf("error searching URL: %w", err)
-	}
-
 	return urlModel, nil
 }
 

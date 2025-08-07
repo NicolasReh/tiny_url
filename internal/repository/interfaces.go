@@ -9,7 +9,6 @@ import (
 type URLRepository interface {
 	Save(url *models.URL) error
 	GetByShortCode(shortCode string) (*models.URL, error)
-	IncrementClicks(shortCode string) error
 	SoftDelete(shortCode string) error
 }
 

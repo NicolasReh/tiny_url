@@ -25,11 +25,14 @@ if [ "$SHORT_CODE" != "null" ] && [ "$SHORT_CODE" != "" ]; then
   echo ""
   echo "3. Testing redirect (should redirect to Google)..."
   echo "Short code: $SHORT_CODE"
-  echo "Try: curl -L $BASE_URL/$SHORT_CODE"
+  echo "URL: $BASE_URL/$SHORT_CODE"
+  REDIRECT_RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" -L "$BASE_URL/$SHORT_CODE")
+  echo "Redirect status: $REDIRECT_RESPONSE"
   
   echo ""
-  echo "4. Getting URL statistics..."
-  curl -s "$BASE_URL/api/v1/stats/$SHORT_CODE" | jq '.'
+  echo "4. Verifying URL works before delete..."
+  BEFORE_DELETE=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/$SHORT_CODE")
+  echo "Status before delete: $BEFORE_DELETE (should be 301 - redirect)"
   
   echo ""
   echo "5. Testing soft delete..."
@@ -38,11 +41,14 @@ if [ "$SHORT_CODE" != "null" ] && [ "$SHORT_CODE" != "" ]; then
   
   echo ""
   echo "6. Verifying URL is deleted (should return 404)..."
-  curl -s "$BASE_URL/api/v1/stats/$SHORT_CODE" | jq '.'
+  AFTER_DELETE=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/$SHORT_CODE")
+  echo "Status after delete: $AFTER_DELETE (should be 404 - not found)"
   
-  echo ""
-  echo "7. Testing redirect after delete (should return 404)..."
-  curl -s "$BASE_URL/$SHORT_CODE" | jq '.'
+  if [ "$AFTER_DELETE" = "404" ]; then
+    echo "✅ Soft delete working correctly!"
+  else
+    echo "❌ Soft delete verification failed - expected 404, got $AFTER_DELETE"
+  fi
 else
   echo "❌ Error: Could not create short URL"
 fi

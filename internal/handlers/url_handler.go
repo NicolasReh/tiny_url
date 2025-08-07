@@ -65,34 +65,6 @@ func (h *URLHandler) RedirectToOriginal(c *fiber.Ctx) error {
 	return c.Redirect(urlModel.OriginalURL, fiber.StatusMovedPermanently)
 }
 
-func (h *URLHandler) GetURLStats(c *fiber.Ctx) error {
-	shortCode := c.Params("code")
-	if shortCode == "" {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "Short code required",
-		})
-	}
-
-	urlModel, err := h.urlService.GetURLStats(shortCode)
-	if err != nil {
-		if strings.Contains(err.Error(), "not found") {
-			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
-				"error": err.Error(),
-			})
-		}
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": err.Error(),
-		})
-	}
-
-	return c.JSON(fiber.Map{
-		"short_code":   urlModel.ShortCode,
-		"original_url": urlModel.OriginalURL,
-		"created_at":   urlModel.CreatedAt,
-		"clicks":       urlModel.Clicks,
-	})
-}
-
 func (h *URLHandler) DeleteURL(c *fiber.Ctx) error {
 	shortCode := c.Params("code")
 	if shortCode == "" {

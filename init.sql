@@ -3,7 +3,6 @@ CREATE TABLE IF NOT EXISTS urls (
     short_code VARCHAR(6) NOT NULL UNIQUE,
     original_url TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    clicks INTEGER DEFAULT 0,
     deleted_at TIMESTAMP NULL
 );
 

@@ -7,7 +7,6 @@ type URL struct {
 	ShortCode   string     `json:"short_code" db:"short_code"`
 	OriginalURL string     `json:"original_url" db:"original_url"`
 	CreatedAt   time.Time  `json:"created_at" db:"created_at"`
-	Clicks      int        `json:"clicks" db:"clicks"`
 	DeletedAt   *time.Time `json:"deleted_at,omitempty" db:"deleted_at"`
 }
 

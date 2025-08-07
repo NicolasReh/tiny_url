@@ -66,8 +66,6 @@ func main() {
 
 	api.Post("/shorten", middleware.APIKeyAuth(cfg.APIKey), urlHandler.ShortenURL)
 
-	api.Get("/stats/:code", urlHandler.GetURLStats)
-
 	api.Delete("/delete/:code", middleware.APIKeyAuth(cfg.APIKey), urlHandler.DeleteURL)
 
 	app.Get("/:code", urlHandler.RedirectToOriginal)
