@@ -85,7 +85,7 @@ services:
       POSTGRES_HOST: postgres
       REDIS_HOST: redis
       KAFKA_BROKERS: kafka:29092
-      INFLUX_URL: http://localhost:8086
+      INFLUX_URL: http://influxdb:8086
       API_KEY: ${API_KEY}
       BASE_URL: ${BASE_URL}
       CACHE_TTL: ${CACHE_TTL}
