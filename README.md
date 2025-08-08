@@ -87,6 +87,11 @@ REDIS_PORT=6379
 # Analytics
 KAFKA_BROKERS=kafka:29092
 KAFKA_TOPIC=url-redirects
+KAFKA_GROUP_ID=analytics-processor
+KAFKA_DLQ_TOPIC=url-redirects-dlq
+KAFKA_TOPIC_PARTITIONS=24
+KAFKA_DLQ_PARTITIONS=12
+KAFKA_TOPIC_REPLICATION_FACTOR=1
 INFLUX_URL=http://influxdb:8086
 INFLUX_TOKEN=my-super-secret-auth-token
 INFLUX_ORG=tiny-url

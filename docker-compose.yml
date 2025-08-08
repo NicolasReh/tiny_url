@@ -53,6 +53,37 @@ services:
       KAFKA_DEFAULT_REPLICATION_FACTOR: 1
     restart: unless-stopped
 
+  kafka-init:
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: tiny_url_kafka_init
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_TOPIC: ${KAFKA_TOPIC}
+      KAFKA_DLQ_TOPIC: ${KAFKA_DLQ_TOPIC}
+      KAFKA_TOPIC_PARTITIONS: ${KAFKA_TOPIC_PARTITIONS:-24}
+      KAFKA_DLQ_PARTITIONS: ${KAFKA_DLQ_PARTITIONS:-12}
+      KAFKA_TOPIC_REPLICATION_FACTOR: ${KAFKA_TOPIC_REPLICATION_FACTOR:-1}
+    entrypoint: ["/bin/bash", "-lc"]
+    command: >-
+      'for i in {1..60}; do
+        kafka-topics --bootstrap-server kafka:29092 --list >/dev/null 2>&1 && break;
+        echo "Waiting for Kafka..."; sleep 2;
+      done;
+      echo "Creating topics if not exist...";
+      kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists \
+        --topic "$KAFKA_TOPIC" \
+        --partitions "${KAFKA_TOPIC_PARTITIONS}" \
+        --replication-factor "${KAFKA_TOPIC_REPLICATION_FACTOR}" || true;
+      if [ -n "$KAFKA_DLQ_TOPIC" ]; then
+        kafka-topics --bootstrap-server kafka:29092 --create --if-not-exists \
+          --topic "$KAFKA_DLQ_TOPIC" \
+          --partitions "${KAFKA_DLQ_PARTITIONS}" \
+          --replication-factor "${KAFKA_TOPIC_REPLICATION_FACTOR}" || true;
+      fi;
+      echo "Kafka topics ensured."'
+    restart: "no"
+
   influxdb:
     image: influxdb:2.7
     container_name: tiny_url_influxdb
@@ -90,6 +121,8 @@ services:
       BASE_URL: ${BASE_URL}
       CACHE_TTL: ${CACHE_TTL}
       KAFKA_TOPIC: ${KAFKA_TOPIC}
+      KAFKA_GROUP_ID: ${KAFKA_GROUP_ID}
+      KAFKA_DLQ_TOPIC: ${KAFKA_DLQ_TOPIC}
       INFLUX_TOKEN: ${INFLUX_TOKEN}
       INFLUX_ORG: ${INFLUX_ORG}
       INFLUX_BUCKET: ${INFLUX_BUCKET}

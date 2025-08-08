@@ -3,6 +3,7 @@ package analytics
 import (
 	"context"
 	"fmt"
+	"log"
 	"time"
 
 	"tiny_url/internal/config"
@@ -14,7 +15,7 @@ import (
 
 type InfluxStore struct {
 	client   influxdb2.Client
-	writeAPI api.WriteAPIBlocking
+	writeAPI api.WriteAPI
 	queryAPI api.QueryAPI
 	bucket   string
 	org      string
@@ -23,9 +24,17 @@ type InfluxStore struct {
 func NewInfluxStore(cfg *config.Config) *InfluxStore {
 	client := influxdb2.NewClient(cfg.InfluxURL, cfg.InfluxToken)
 
+	writeAPI := client.WriteAPI(cfg.InfluxOrg, cfg.InfluxBucket)
+	// Monitoreo de errores asíncronos del writeAPI
+	go func() {
+		for err := range writeAPI.Errors() {
+			log.Printf("Influx write error: %v", err)
+		}
+	}()
+
 	return &InfluxStore{
 		client:   client,
-		writeAPI: client.WriteAPIBlocking(cfg.InfluxOrg, cfg.InfluxBucket),
+		writeAPI: writeAPI,
 		queryAPI: client.QueryAPI(cfg.InfluxOrg),
 		bucket:   cfg.InfluxBucket,
 		org:      cfg.InfluxOrg,
@@ -45,7 +54,8 @@ func (s *InfluxStore) StoreRedirectEvent(event *models.RedirectEvent) error {
 		},
 		event.Timestamp)
 
-	return s.writeAPI.WritePoint(context.Background(), p)
+	s.writeAPI.WritePoint(p)
+	return nil
 }
 
 func (s *InfluxStore) GetURLStats(shortCode string, from, to *time.Time) (*models.URLStats, error) {
@@ -274,5 +284,7 @@ func (s *InfluxStore) getTimeStats(shortCode string, tr timeRange) (time.Time, *
 }
 
 func (s *InfluxStore) Close() {
+	// Asegurar flush de buffer
+	s.writeAPI.Flush()
 	s.client.Close()
 }

@@ -9,24 +9,26 @@ import (
 )
 
 type Config struct {
-	Port         string
-	BaseURL      string
-	PostgresHost string
-	PostgresPort string
-	PostgresDB   string
-	PostgresUser string
-	PostgresPass string
-	RedisHost    string
-	RedisPort    string
-	RedisPass    string
-	CacheTTL     string
-	APIKey       string
-	KafkaBrokers []string
-	KafkaTopic   string
-	InfluxURL    string
-	InfluxToken  string
-	InfluxOrg    string
-	InfluxBucket string
+	Port          string
+	BaseURL       string
+	PostgresHost  string
+	PostgresPort  string
+	PostgresDB    string
+	PostgresUser  string
+	PostgresPass  string
+	RedisHost     string
+	RedisPort     string
+	RedisPass     string
+	CacheTTL      string
+	APIKey        string
+	KafkaBrokers  []string
+	KafkaTopic    string
+	KafkaGroupID  string
+	KafkaDLQTopic string
+	InfluxURL     string
+	InfluxToken   string
+	InfluxOrg     string
+	InfluxBucket  string
 }
 
 func Load() *Config {
@@ -35,24 +37,26 @@ func Load() *Config {
 	}
 
 	return &Config{
-		Port:         getEnv("PORT", "3000"),
-		BaseURL:      getEnv("BASE_URL", "https://me.li"),
-		PostgresHost: getEnv("POSTGRES_HOST", "localhost"),
-		PostgresPort: getEnv("POSTGRES_PORT", "5433"),
-		PostgresDB:   getEnv("POSTGRES_DB", "tiny_url"),
-		PostgresUser: getEnv("POSTGRES_USER", "postgres"),
-		PostgresPass: getEnv("POSTGRES_PASSWORD", "password"),
-		RedisHost:    getEnv("REDIS_HOST", "localhost"),
-		RedisPort:    getEnv("REDIS_PORT", "6380"),
-		RedisPass:    getEnv("REDIS_PASSWORD", ""),
-		CacheTTL:     getEnv("CACHE_TTL", "24h"),
-		APIKey:       getEnv("API_KEY", ""),
-		KafkaBrokers: []string{getEnv("KAFKA_BROKERS", "localhost:9092")},
-		KafkaTopic:   getEnv("KAFKA_TOPIC", "url-redirects"),
-		InfluxURL:    getEnv("INFLUX_URL", "http://localhost:8086"),
-		InfluxToken:  getEnv("INFLUX_TOKEN", ""),
-		InfluxOrg:    getEnv("INFLUX_ORG", "tiny-url"),
-		InfluxBucket: getEnv("INFLUX_BUCKET", "url-stats"),
+		Port:          getEnv("PORT", "3000"),
+		BaseURL:       getEnv("BASE_URL", "https://me.li"),
+		PostgresHost:  getEnv("POSTGRES_HOST", "localhost"),
+		PostgresPort:  getEnv("POSTGRES_PORT", "5433"),
+		PostgresDB:    getEnv("POSTGRES_DB", "tiny_url"),
+		PostgresUser:  getEnv("POSTGRES_USER", "postgres"),
+		PostgresPass:  getEnv("POSTGRES_PASSWORD", "password"),
+		RedisHost:     getEnv("REDIS_HOST", "localhost"),
+		RedisPort:     getEnv("REDIS_PORT", "6380"),
+		RedisPass:     getEnv("REDIS_PASSWORD", ""),
+		CacheTTL:      getEnv("CACHE_TTL", "24h"),
+		APIKey:        getEnv("API_KEY", ""),
+		KafkaBrokers:  []string{getEnv("KAFKA_BROKERS", "localhost:9092")},
+		KafkaTopic:    getEnv("KAFKA_TOPIC", "url-redirects"),
+		KafkaGroupID:  getEnv("KAFKA_GROUP_ID", "analytics-processor"),
+		KafkaDLQTopic: getEnv("KAFKA_DLQ_TOPIC", ""),
+		InfluxURL:     getEnv("INFLUX_URL", "http://localhost:8086"),
+		InfluxToken:   getEnv("INFLUX_TOKEN", ""),
+		InfluxOrg:     getEnv("INFLUX_ORG", "tiny-url"),
+		InfluxBucket:  getEnv("INFLUX_BUCKET", "url-stats"),
 	}
 }
 

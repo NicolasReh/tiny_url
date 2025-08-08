@@ -17,14 +17,14 @@ type KafkaProducer struct {
 
 func NewKafkaProducer(cfg *config.Config) *KafkaProducer {
 	writer := &kafka.Writer{
-		Addr:         kafka.TCP(cfg.KafkaBrokers...),
-		Topic:        cfg.KafkaTopic,
-		Balancer:     &kafka.LeastBytes{},
-		BatchTimeout: 1 * time.Millisecond,
-		BatchSize:    1,
-		Async:        true,
-		RequiredAcks: kafka.RequireNone,
-		Compression:  kafka.Snappy,
+		Addr:  kafka.TCP(cfg.KafkaBrokers...),
+		Topic: cfg.KafkaTopic,
+		Balancer: &kafka.Hash{},
+		BatchTimeout: 10 * time.Millisecond,
+		BatchSize:    1000,
+		RequiredAcks: kafka.RequireAll,
+		Compression: kafka.Snappy,
+		Async: false,
 	}
 
 	return &KafkaProducer{
@@ -38,7 +38,10 @@ func (p *KafkaProducer) SendRedirectEvent(event *models.RedirectEvent) error {
 		return err
 	}
 
-	return p.writer.WriteMessages(context.Background(), kafka.Message{
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+
+	return p.writer.WriteMessages(ctx, kafka.Message{
 		Key:   []byte(event.ShortCode),
 		Value: eventBytes,
 		Time:  event.Timestamp,
