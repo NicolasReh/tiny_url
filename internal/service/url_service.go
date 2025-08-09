@@ -33,6 +33,14 @@ func (s *urlService) ShortenURL(originalURL string) (*models.ShortenResponse, er
 		return nil, fmt.Errorf("invalid URL")
 	}
 
+	parsed, _ := url.Parse(originalURL)
+	if parsed == nil || parsed.Host == "" {
+		return nil, fmt.Errorf("invalid URL")
+	}
+	if !s.config.IsDomainAllowed(parsed.Host) {
+		return nil, fmt.Errorf("domain not allowed")
+	}
+
 	var shortCode string
 	var err error
 	for {

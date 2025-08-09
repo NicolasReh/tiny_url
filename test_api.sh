@@ -49,6 +49,19 @@ if [ "$SHORT_CODE" != "null" ] && [ "$SHORT_CODE" != "" ]; then
   else
     echo "❌ Soft delete verification failed - expected 404, got $AFTER_DELETE"
   fi
+
+  echo ""
+  echo "7. Testing domain whitelist (should return 403)..."
+  DENY_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$BASE_URL/api/v1/shorten" \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $API_KEY" \
+    -d '{"url": "https://notallowed-domain.xyz/path"}')
+  echo "Status for not allowed domain: $DENY_STATUS (expected 403)"
+  if [ "$DENY_STATUS" = "403" ]; then
+    echo "✅ Domain whitelist working correctly!"
+  else
+    echo "❌ Domain whitelist failed - expected 403, got $DENY_STATUS"
+  fi
 else
   echo "❌ Error: Could not create short URL"
 fi

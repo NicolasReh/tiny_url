@@ -25,7 +25,6 @@ func NewInfluxStore(cfg *config.Config) *InfluxStore {
 	client := influxdb2.NewClient(cfg.InfluxURL, cfg.InfluxToken)
 
 	writeAPI := client.WriteAPI(cfg.InfluxOrg, cfg.InfluxBucket)
-	// Monitoreo de errores asíncronos del writeAPI
 	go func() {
 		for err := range writeAPI.Errors() {
 			log.Printf("Influx write error: %v", err)
@@ -284,7 +283,6 @@ func (s *InfluxStore) getTimeStats(shortCode string, tr timeRange) (time.Time, *
 }
 
 func (s *InfluxStore) Close() {
-	// Asegurar flush de buffer
 	s.writeAPI.Flush()
 	s.client.Close()
 }
