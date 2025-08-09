@@ -1,4 +1,4 @@
-.PHONY: help dev build docker-up docker-down test clean
+.PHONY: help dev build docker-up docker-down test clean logs install loki-clear
 
 help: ## Show help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -35,3 +35,12 @@ logs: ## View service logs
 install: ## Install dependencies
 	go mod tidy
 	go mod download 
+
+loki-clear: ## Borrar todos los logs almacenados por Loki (limpia volumen y reinicia Loki)
+	@echo "Deteniendo Loki..."
+	docker compose stop loki
+	@echo "Eliminando datos del volumen de Loki..."
+	docker run --rm -v tiny_url_loki_data:/loki alpine sh -c "rm -rf /loki/*"
+	@echo "Iniciando Loki nuevamente..."
+	docker compose start loki
+	@echo "✅ Logs de Loki borrados."
