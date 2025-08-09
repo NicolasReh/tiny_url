@@ -14,6 +14,7 @@ import (
 	"tiny_url/internal/repository"
 	"tiny_url/internal/service"
 
+	fiberprometheus "github.com/ansrivas/fiberprometheus/v2"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/logger"
@@ -66,6 +67,10 @@ func main() {
 			})
 		},
 	})
+
+	prom := fiberprometheus.New("tiny-url-app")
+	prom.RegisterAt(app, "/metrics")
+	app.Use(prom.Middleware)
 
 	app.Use(logger.New())
 	app.Use(recover.New())

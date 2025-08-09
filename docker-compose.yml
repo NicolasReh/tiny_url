@@ -149,8 +149,10 @@ services:
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
     depends_on:
       - loki
+      - prometheus
     restart: unless-stopped
 
   promtail:
@@ -164,6 +166,13 @@ services:
     command: -config.file=/etc/promtail/config.yml
     depends_on:
       - loki
+    restart: unless-stopped
+
+  prometheus:
+    build: ./prometheus
+    container_name: tiny_url_prometheus
+    ports:
+      - "9090:9090"
     restart: unless-stopped
 volumes:
   postgres_data:
