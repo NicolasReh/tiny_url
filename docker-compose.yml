@@ -13,6 +13,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    entrypoint: ["/bin/sh", "-lc", "chmod 0644 /docker-entrypoint-initdb.d/init.sql 2>/dev/null || true; addgroup -g 986 vboxsf 2>/dev/null || true; addgroup postgres vboxsf 2>/dev/null || true; exec /usr/local/bin/docker-entrypoint.sh postgres"]
     restart: unless-stopped
 
   redis:
@@ -164,6 +165,16 @@ services:
     command: -config.file=/etc/promtail/config.yml
     depends_on:
       - loki
+    restart: unless-stopped
+
+  mockserver:
+    image: hashicorp/http-echo:0.2.3
+    container_name: tiny_url_mockserver
+    command:
+      - "-listen=:8080"
+      - "-text=OK"
+    ports:
+      - "8080:8080"
     restart: unless-stopped
 volumes:
   postgres_data:
