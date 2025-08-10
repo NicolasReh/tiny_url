@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 	"tiny_url/internal/config"
+	"tiny_url/internal/metrics"
 	"tiny_url/internal/models"
 
 	"github.com/redis/go-redis/v9"
@@ -26,22 +27,35 @@ func NewRedis(cfg *config.Config) *RedisCache {
 }
 
 func (r *RedisCache) Set(ctx context.Context, key string, url *models.URL, expiration time.Duration) error {
+	start := time.Now()
+	defer metrics.ObserveRedis("set", start)
 	data, err := json.Marshal(url)
 	if err != nil {
+		metrics.IncRedisError("set", err)
 		return err
 	}
-	return r.client.Set(ctx, key, data, expiration).Err()
+	err = r.client.Set(ctx, key, data, expiration).Err()
+	if err != nil {
+		metrics.IncRedisError("set", err)
+	}
+	return err
 }
 
 func (r *RedisCache) Get(ctx context.Context, key string) (*models.URL, error) {
+	start := time.Now()
+	defer metrics.ObserveRedis("get", start)
 	data, err := r.client.Get(ctx, key).Result()
 	if err != nil {
+		if err != redis.Nil {
+			metrics.IncRedisError("get", err)
+		}
 		return nil, err
 	}
 
 	var url models.URL
 	err = json.Unmarshal([]byte(data), &url)
 	if err != nil {
+		metrics.IncRedisError("get", err)
 		return nil, err
 	}
 
@@ -49,7 +63,13 @@ func (r *RedisCache) Get(ctx context.Context, key string) (*models.URL, error) {
 }
 
 func (r *RedisCache) Delete(ctx context.Context, key string) error {
-	return r.client.Del(ctx, key).Err()
+	start := time.Now()
+	defer metrics.ObserveRedis("del", start)
+	err := r.client.Del(ctx, key).Err()
+	if err != nil {
+		metrics.IncRedisError("del", err)
+	}
+	return err
 }
 
 func (r *RedisCache) Close() error {

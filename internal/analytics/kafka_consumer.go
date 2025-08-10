@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"tiny_url/internal/config"
+	"tiny_url/internal/metrics"
 	"tiny_url/internal/models"
 
 	"github.com/segmentio/kafka-go"
@@ -56,20 +57,25 @@ func (c *KafkaConsumer) Start(ctx context.Context) {
 	)
 
 	for {
+		fetchStart := time.Now()
 		m, err := c.reader.FetchMessage(ctx)
 		if err != nil {
+			metrics.ObserveKafka("fetch", fetchStart)
 			if errors.Is(err, context.Canceled) || ctx.Err() != nil {
 				log.Println("📊 Analytics consumer stopped")
 				return
 			}
 			log.Printf("Error fetching from Kafka: %v", err)
+			metrics.IncKafkaError("fetch", err)
 			time.Sleep(500 * time.Millisecond)
 			continue
 		}
+		metrics.ObserveKafka("fetch", fetchStart)
 
 		var event models.RedirectEvent
 		if err := json.Unmarshal(m.Value, &event); err != nil {
 			log.Printf("Error unmarshaling event: %v", err)
+			metrics.IncKafkaError("unmarshal", err)
 			c.commitOrDLQ(ctx, m, err)
 			continue
 		}
@@ -90,13 +96,17 @@ func (c *KafkaConsumer) Start(ctx context.Context) {
 
 		if procErr != nil {
 			log.Printf("❌ Failed to store event after retries: %v", procErr)
+			metrics.IncInfluxError("write", procErr)
 			c.commitOrDLQ(ctx, m, procErr)
 			continue
 		}
 
+		commitStart := time.Now()
 		if err := c.reader.CommitMessages(ctx, m); err != nil {
 			log.Printf("⚠️ Commit failed: %v", err)
+			metrics.IncKafkaError("commit", err)
 		}
+		metrics.ObserveKafka("commit", commitStart)
 	}
 }
 

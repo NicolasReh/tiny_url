@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"tiny_url/internal/config"
+	"tiny_url/internal/metrics"
 	"tiny_url/internal/models"
 
 	influxdb2 "github.com/influxdata/influxdb-client-go/v2"
@@ -28,6 +29,7 @@ func NewInfluxStore(cfg *config.Config) *InfluxStore {
 	go func() {
 		for err := range writeAPI.Errors() {
 			log.Printf("Influx write error: %v", err)
+			metrics.IncInfluxError("write", err)
 		}
 	}()
 
