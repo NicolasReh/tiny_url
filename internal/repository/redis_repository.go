@@ -8,10 +8,10 @@ import (
 )
 
 type redisRepository struct {
-	cache *database.RedisCache
+	cache database.RedisCacheInterface
 }
 
-func NewRedisRepository(cache *database.RedisCache) CacheRepository {
+func NewRedisRepository(cache database.RedisCacheInterface) CacheRepository {
 	return &redisRepository{cache: cache}
 }
 

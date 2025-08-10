@@ -11,20 +11,25 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
+type KafkaProducerInterface interface {
+	SendRedirectEvent(event *models.RedirectEvent) error
+	Close() error
+}
+
 type KafkaProducer struct {
 	writer *kafka.Writer
 }
 
 func NewKafkaProducer(cfg *config.Config) *KafkaProducer {
 	writer := &kafka.Writer{
-		Addr:  kafka.TCP(cfg.KafkaBrokers...),
-		Topic: cfg.KafkaTopic,
-		Balancer: &kafka.Hash{},
+		Addr:         kafka.TCP(cfg.KafkaBrokers...),
+		Topic:        cfg.KafkaTopic,
+		Balancer:     &kafka.Hash{},
 		BatchTimeout: 10 * time.Millisecond,
 		BatchSize:    1000,
 		RequiredAcks: kafka.RequireAll,
-		Compression: kafka.Snappy,
-		Async: false,
+		Compression:  kafka.Snappy,
+		Async:        false,
 	}
 
 	return &KafkaProducer{
@@ -50,4 +55,15 @@ func (p *KafkaProducer) SendRedirectEvent(event *models.RedirectEvent) error {
 
 func (p *KafkaProducer) Close() error {
 	return p.writer.Close()
+}
+
+type KafkaWriter interface {
+	WriteMessages(ctx context.Context, msgs ...kafka.Message) error
+	Close() error
+}
+
+func (p *KafkaProducer) SetWriter(writer KafkaWriter) {
+	if w, ok := writer.(*kafka.Writer); ok {
+		p.writer = w
+	}
 }

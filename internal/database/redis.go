@@ -11,6 +11,13 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
+type RedisCacheInterface interface {
+	Set(ctx context.Context, key string, url *models.URL, expiration time.Duration) error
+	Get(ctx context.Context, key string) (*models.URL, error)
+	Delete(ctx context.Context, key string) error
+	Close() error
+}
+
 type RedisCache struct {
 	client *redis.Client
 }

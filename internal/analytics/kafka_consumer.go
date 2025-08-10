@@ -15,11 +15,11 @@ import (
 
 type KafkaConsumer struct {
 	reader *kafka.Reader
-	store  *InfluxStore
+	store  InfluxStoreInterface
 	dlq    *kafka.Writer
 }
 
-func NewKafkaConsumer(cfg *config.Config, store *InfluxStore) *KafkaConsumer {
+func NewKafkaConsumer(cfg *config.Config, store InfluxStoreInterface) *KafkaConsumer {
 	reader := kafka.NewReader(kafka.ReaderConfig{
 		Brokers:        cfg.KafkaBrokers,
 		Topic:          cfg.KafkaTopic,
@@ -118,4 +118,20 @@ func (c *KafkaConsumer) Close() error {
 		_ = c.dlq.Close()
 	}
 	return c.reader.Close()
+}
+
+type KafkaReader interface {
+	FetchMessage(ctx context.Context) (kafka.Message, error)
+	CommitMessages(ctx context.Context, msgs ...kafka.Message) error
+	Close() error
+}
+
+func (c *KafkaConsumer) SetReader(reader KafkaReader) {
+	if r, ok := reader.(*kafka.Reader); ok {
+		c.reader = r
+	}
+}
+
+func (c *KafkaConsumer) SetStore(store InfluxStoreInterface) {
+	c.store = store
 }

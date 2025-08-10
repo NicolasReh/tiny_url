@@ -13,6 +13,12 @@ import (
 	"github.com/influxdata/influxdb-client-go/v2/api"
 )
 
+type InfluxStoreInterface interface {
+	StoreRedirectEvent(event *models.RedirectEvent) error
+	GetURLStats(shortCode string, from, to *time.Time) (*models.URLStats, error)
+	Close()
+}
+
 type InfluxStore struct {
 	client   influxdb2.Client
 	writeAPI api.WriteAPI
@@ -285,4 +291,12 @@ func (s *InfluxStore) getTimeStats(shortCode string, tr timeRange) (time.Time, *
 func (s *InfluxStore) Close() {
 	s.writeAPI.Flush()
 	s.client.Close()
+}
+
+func (s *InfluxStore) SetWriteAPI(writeAPI api.WriteAPI) {
+	s.writeAPI = writeAPI
+}
+
+func (s *InfluxStore) SetQueryAPI(queryAPI api.QueryAPI) {
+	s.queryAPI = queryAPI
 }

@@ -10,10 +10,10 @@ import (
 )
 
 type AnalyticsHandler struct {
-	store *analytics.InfluxStore
+	store analytics.InfluxStoreInterface
 }
 
-func NewAnalyticsHandler(store *analytics.InfluxStore) *AnalyticsHandler {
+func NewAnalyticsHandler(store analytics.InfluxStoreInterface) *AnalyticsHandler {
 	return &AnalyticsHandler{
 		store: store,
 	}

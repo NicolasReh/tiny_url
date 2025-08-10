@@ -10,6 +10,13 @@ import (
 	_ "github.com/lib/pq"
 )
 
+type PostgresDBInterface interface {
+	SaveURL(url *models.URL) error
+	GetURLByShortCode(shortCode string) (*models.URL, error)
+	SoftDeleteURL(shortCode string) error
+	Close() error
+}
+
 type PostgresDB struct {
 	db *sql.DB
 }
@@ -69,4 +76,8 @@ func (p *PostgresDB) SoftDeleteURL(shortCode string) error {
 
 func (p *PostgresDB) Close() error {
 	return p.db.Close()
+}
+
+func (p *PostgresDB) SetDB(db *sql.DB) {
+	p.db = db
 }

@@ -12,10 +12,10 @@ import (
 )
 
 type AnalyticsMiddleware struct {
-	producer *analytics.KafkaProducer
+	producer analytics.KafkaProducerInterface
 }
 
-func NewAnalyticsMiddleware(producer *analytics.KafkaProducer) *AnalyticsMiddleware {
+func NewAnalyticsMiddleware(producer analytics.KafkaProducerInterface) *AnalyticsMiddleware {
 	return &AnalyticsMiddleware{
 		producer: producer,
 	}

@@ -6,10 +6,10 @@ import (
 )
 
 type postgresRepository struct {
-	db *database.PostgresDB
+	db database.PostgresDBInterface
 }
 
-func NewPostgresRepository(db *database.PostgresDB) URLRepository {
+func NewPostgresRepository(db database.PostgresDBInterface) URLRepository {
 	return &postgresRepository{db: db}
 }
 
