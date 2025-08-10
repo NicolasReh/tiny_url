@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"tiny_url/internal/analytics"
 	"tiny_url/internal/config"
@@ -43,7 +44,12 @@ func main() {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	go kafkaConsumer.Start(ctx)
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		kafkaConsumer.Start(ctx)
+	}()
 
 	urlRepo := repository.NewPostgresRepository(postgres)
 	cacheRepo := repository.NewRedisRepository(redis)
@@ -98,7 +104,11 @@ func main() {
 		<-sigChan
 		log.Println("🛑 Shutting down server...")
 		cancel()
-		app.Shutdown()
+		if err := app.Shutdown(); err != nil {
+			log.Printf("Error during app shutdown: %v", err)
+		}
+		wg.Wait()
+		log.Println("✅ Background workers stopped")
 	}()
 
 	log.Printf("🚀 Server started on port %s", cfg.Port)

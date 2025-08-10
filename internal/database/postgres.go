@@ -3,6 +3,7 @@ package database
 import (
 	"database/sql"
 	"fmt"
+	"tiny_url/internal/apperrors"
 	"tiny_url/internal/config"
 	"tiny_url/internal/models"
 
@@ -39,6 +40,9 @@ func (p *PostgresDB) GetURLByShortCode(shortCode string) (*models.URL, error) {
 	query := `SELECT id, short_code, original_url, created_at, deleted_at FROM urls WHERE short_code = $1 AND deleted_at IS NULL`
 	err := p.db.QueryRow(query, shortCode).Scan(&url.ID, &url.ShortCode, &url.OriginalURL, &url.CreatedAt, &url.DeletedAt)
 	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, apperrors.ErrURLNotFound
+		}
 		return nil, err
 	}
 	return url, nil
@@ -57,7 +61,7 @@ func (p *PostgresDB) SoftDeleteURL(shortCode string) error {
 	}
 
 	if rowsAffected == 0 {
-		return fmt.Errorf("URL not found or already deleted")
+		return apperrors.ErrURLNotFound
 	}
 
 	return nil

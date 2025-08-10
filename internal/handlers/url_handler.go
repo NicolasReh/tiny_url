@@ -1,8 +1,9 @@
 package handlers
 
 import (
-	"strings"
+	"errors"
 
+	"tiny_url/internal/apperrors"
 	"tiny_url/internal/models"
 	"tiny_url/internal/service"
 
@@ -29,18 +30,14 @@ func (h *URLHandler) ShortenURL(c *fiber.Ctx) error {
 
 	response, err := h.urlService.ShortenURL(req.URL)
 	if err != nil {
-		if strings.Contains(err.Error(), "invalid URL") {
-			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-				"error": err.Error(),
-			})
-		} else if strings.Contains(err.Error(), "domain not allowed") {
-			return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
-				"error": err.Error(),
-			})
+		switch {
+		case errors.Is(err, apperrors.ErrInvalidURL):
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": apperrors.ErrInvalidURL.Error()})
+		case errors.Is(err, apperrors.ErrDomainNotAllowed):
+			return c.Status(fiber.StatusForbidden).JSON(fiber.Map{"error": apperrors.ErrDomainNotAllowed.Error()})
+		default:
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 		}
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": err.Error(),
-		})
 	}
 
 	return c.Status(fiber.StatusCreated).JSON(response)
@@ -56,14 +53,10 @@ func (h *URLHandler) RedirectToOriginal(c *fiber.Ctx) error {
 
 	urlModel, err := h.urlService.GetOriginalURL(shortCode)
 	if err != nil {
-		if strings.Contains(err.Error(), "not found") {
-			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
-				"error": err.Error(),
-			})
+		if errors.Is(err, apperrors.ErrURLNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": apperrors.ErrURLNotFound.Error()})
 		}
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": err.Error(),
-		})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	return c.Redirect(urlModel.OriginalURL, fiber.StatusMovedPermanently)
@@ -79,14 +72,10 @@ func (h *URLHandler) DeleteURL(c *fiber.Ctx) error {
 
 	err := h.urlService.DeleteURL(shortCode)
 	if err != nil {
-		if strings.Contains(err.Error(), "not found") || strings.Contains(err.Error(), "already deleted") {
-			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
-				"error": err.Error(),
-			})
+		if errors.Is(err, apperrors.ErrURLNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"error": apperrors.ErrURLNotFound.Error()})
 		}
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"error": err.Error(),
-		})
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": err.Error()})
 	}
 
 	return c.JSON(fiber.Map{
