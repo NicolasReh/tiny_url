@@ -13,6 +13,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    entrypoint: ["/bin/sh", "-lc", "chmod 0644 /docker-entrypoint-initdb.d/init.sql 2>/dev/null || true; addgroup -g 986 vboxsf 2>/dev/null || true; addgroup postgres vboxsf 2>/dev/null || true; exec /usr/local/bin/docker-entrypoint.sh postgres"]
     restart: unless-stopped
 
   redis:
